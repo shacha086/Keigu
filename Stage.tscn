@@ -1,0 +1,189 @@
+[gd_scene load_steps=24 format=3 uid="uid://vkbx0t2wvn1s"]
+
+[ext_resource type="Script" uid="uid://bh8dfvadr1q31" path="res://stage.gd" id="1_mwpjy"]
+[ext_resource type="PackedScene" uid="uid://der3yfboa118k" path="res://DayNightCycleBG.tscn" id="2_yb7xv"]
+[ext_resource type="Texture2D" uid="uid://bw6yqex5pipvh" path="res://sprites/bg/frame_000.png" id="3_2klj5"]
+[ext_resource type="Texture2D" uid="uid://1owi2hoad3u7" path="res://sprites/fg/shoe_l1.png" id="3_5n3lo"]
+[ext_resource type="Texture2D" uid="uid://qfoo0gdaolk6" path="res://sprites/fg/shoe_r1.png" id="4_s4tgq"]
+[ext_resource type="Texture2D" uid="uid://bymo86apnnvo" path="res://sprites/bg/frame_004.png" id="4_yb7xv"]
+[ext_resource type="Texture2D" uid="uid://1p1gbi842ful" path="res://sprites/bg/frame_008.png" id="5_86tdv"]
+[ext_resource type="Texture2D" uid="uid://dsnm2en7pr468" path="res://sprites/fg/hand_r.png" id="5_ln0f3"]
+[ext_resource type="SpriteFrames" uid="uid://cq65ctyrxnjfk" path="res://new_sprite_frames.tres" id="6_2klj5"]
+[ext_resource type="BitMap" uid="uid://cdhchjowku2xl" path="res://sprites/bg/Sprite-0001.png" id="6_86tdv"]
+[ext_resource type="Texture2D" uid="uid://byeymykw01c11" path="res://sprites/fg/shoe_l2.png" id="7_yb7xv"]
+[ext_resource type="Texture2D" uid="uid://b0at85omxacwy" path="res://sprites/fg/foot_r.png" id="8_86tdv"]
+[ext_resource type="Texture2D" uid="uid://cct7saoo4gk1g" path="res://sprites/fg/shoe_r2.png" id="9_yk1ay"]
+[ext_resource type="Texture2D" uid="uid://bcecn4um4b1qv" path="res://sprites/fg/arm_l2.png" id="10_kafxp"]
+[ext_resource type="Texture2D" uid="uid://cqjy1mdxy6o2" path="res://sprites/fg/arm_l1.png" id="11_ilpid"]
+[ext_resource type="Texture2D" uid="uid://cepy5lu04l0k2" path="res://sprites/fg/arm_r2.png" id="12_c0bki"]
+[ext_resource type="Texture2D" uid="uid://f2xrn74g115x" path="res://sprites/fg/arm_r1.png" id="13_5aqd0"]
+[ext_resource type="Texture2D" uid="uid://byyf2mb532yhs" path="res://sprites/fg/head.png" id="14_76fwl"]
+[ext_resource type="Texture2D" uid="uid://tfyam46jd5ht" path="res://sprites/fg/hair.png" id="15_olxqt"]
+[ext_resource type="Texture2D" uid="uid://c63orgmkudseo" path="res://sprites/fg/hat.png" id="16_2y52n"]
+
+[sub_resource type="GDScript" id="GDScript_yb7xv"]
+script/source = "extends Area2D
+
+@export var speed := 3.0
+var target_alpha := 1.0
+
+func _ready() -> void:
+	connect(\"mouse_entered\", _on_mouse_entered)
+	connect(\"mouse_exited\", _on_mouse_exited)
+
+func _process(delta: float) -> void:
+	modulate.a = lerp(modulate.a, target_alpha, 1.0 - exp(-speed * delta))
+
+func _on_mouse_entered():
+	target_alpha = 0.5
+
+func _on_mouse_exited():
+	target_alpha = 1.0
+"
+
+[sub_resource type="GDScript" id="GDScript_86tdv"]
+script/source = "extends TextureButton
+
+func _ready() -> void:
+	connect(\"mouse_entered\", _on_mouse_entered)
+	connect(\"mouse_exited\", _on_mouse_exited)
+	
+func _on_mouse_entered():
+	get_parent().emit_signal(\"mouse_exited\")
+	
+func _on_mouse_exited():
+	get_parent().emit_signal(\"mouse_entered\")
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_86tdv"]
+size = Vector2(480, 270)
+
+[node name="Node2D" type="Node2D"]
+script = ExtResource("1_mwpjy")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+offset_right = 480.0
+offset_bottom = 270.0
+
+[node name="CanvasLayer" type="SubViewport" parent="SubViewportContainer"]
+own_world_3d = true
+handle_input_locally = false
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="DebugColor" type="ColorRect" parent="SubViewportContainer/CanvasLayer"]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0.050980393, 0.050980393, 0.2, 1)
+
+[node name="DayNightCycleBg" parent="SubViewportContainer/CanvasLayer" instance=ExtResource("2_yb7xv")]
+visible = false
+day_length_seconds = 21600.0
+
+[node name="Node" type="Node" parent="SubViewportContainer/CanvasLayer"]
+
+[node name="Background" type="Area2D" parent="."]
+script = SubResource("GDScript_yb7xv")
+
+[node name="Frame000" type="Sprite2D" parent="Background"]
+texture = ExtResource("3_2klj5")
+centered = false
+region_rect = Rect2(0, 0, 379.6667, 270)
+
+[node name="Frame004" type="Sprite2D" parent="Background"]
+texture = ExtResource("4_yb7xv")
+centered = false
+
+[node name="Frame008" type="Sprite2D" parent="Background"]
+texture = ExtResource("5_86tdv")
+centered = false
+
+[node name="BackgroundMask" type="TextureButton" parent="Background"]
+offset_right = 480.0
+offset_bottom = 270.0
+disabled = true
+button_mask = 0
+texture_click_mask = ExtResource("6_86tdv")
+stretch_mode = 0
+script = SubResource("GDScript_86tdv")
+
+[node name="BackgroundCollision" type="CollisionShape2D" parent="Background"]
+position = Vector2(240, 135)
+shape = SubResource("RectangleShape2D_86tdv")
+
+[node name="Character" type="Node2D" parent="."]
+
+[node name="ShoeL1" type="Sprite2D" parent="Character"]
+texture = ExtResource("3_5n3lo")
+centered = false
+
+[node name="ShoeR1" type="Sprite2D" parent="Character"]
+texture = ExtResource("4_s4tgq")
+centered = false
+
+[node name="HandR" type="Sprite2D" parent="Character"]
+texture = ExtResource("5_ln0f3")
+centered = false
+
+[node name="FootL" type="AnimatedSprite2D" parent="Character"]
+sprite_frames = ExtResource("6_2klj5")
+animation = &"new_animation"
+autoplay = "new_animation"
+frame_progress = 0.7042031
+centered = false
+
+[node name="ShoeL2" type="Sprite2D" parent="Character"]
+texture = ExtResource("7_yb7xv")
+centered = false
+offset = Vector2(0, 1)
+
+[node name="FootR" type="Sprite2D" parent="Character"]
+texture = ExtResource("8_86tdv")
+centered = false
+
+[node name="ShoeR2" type="Sprite2D" parent="Character"]
+texture = ExtResource("9_yk1ay")
+centered = false
+
+[node name="ArmL2" type="Sprite2D" parent="Character"]
+texture = ExtResource("10_kafxp")
+centered = false
+
+[node name="ArmL1" type="Sprite2D" parent="Character"]
+texture = ExtResource("11_ilpid")
+centered = false
+
+[node name="ArmR2" type="Sprite2D" parent="Character"]
+texture = ExtResource("12_c0bki")
+centered = false
+
+[node name="ArmR1" type="Sprite2D" parent="Character"]
+texture = ExtResource("13_5aqd0")
+centered = false
+
+[node name="Lowerwear" type="AnimatedSprite2D" parent="Character"]
+sprite_frames = ExtResource("6_2klj5")
+animation = &"new_animation_1"
+autoplay = "new_animation_1"
+frame_progress = 0.9678471
+centered = false
+
+[node name="Upperwear" type="AnimatedSprite2D" parent="Character"]
+sprite_frames = ExtResource("6_2klj5")
+animation = &"new_animation_2"
+autoplay = "new_animation_2"
+frame_progress = 0.93198687
+centered = false
+
+[node name="Head" type="Sprite2D" parent="Character"]
+texture = ExtResource("14_76fwl")
+centered = false
+
+[node name="Hair" type="Sprite2D" parent="Character"]
+texture = ExtResource("15_olxqt")
+centered = false
+
+[node name="Hat" type="Sprite2D" parent="Character"]
+texture = ExtResource("16_2y52n")
+centered = false

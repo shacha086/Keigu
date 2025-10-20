@@ -1,0 +1,101 @@
+[gd_scene load_steps=5 format=3 uid="uid://b4jan2goveee8"]
+
+[sub_resource type="GDScript" id="GDScript_v1nk1"]
+script/source = "extends Node3D
+
+
+@onready var cube_scene: MeshInstance3D = $MeshInstance3D
+@export var max_cubes: int = 10
+@export var spawn_interval: float = 0.5
+@export var rotation_speed: Vector3 = Vector3(1, 1, 1)
+@export var spawn_area: Vector3 = Vector3(10, 5, 10)  # X/Z 范围 ±, Y 高度
+
+var cube_timer: float = 0.0
+var cubes: Array = []
+
+func _ready():
+	randomize()
+	
+	for i in range(max_cubes / 2):
+		spawn_cube(randf_range(-spawn_area.x, spawn_area.x))
+
+func _process(delta):
+	# 生成正方体
+	cube_timer += delta
+	if cube_timer >= spawn_interval:
+		cube_timer = 0.0
+		if cubes.size() < max_cubes:
+			spawn_cube(-spawn_area.x)  # 从左边生成
+
+	# 旋转已有正方体
+	for cube in cubes:
+		if is_instance_valid(cube):
+			cube.rotate_x(rotation_speed.x * delta)
+			cube.rotate_y(rotation_speed.y * delta)
+			cube.rotate_z(rotation_speed.z * delta)
+			# 移动逻辑（类似云沿 X 移动）
+			cube.position.x += cube.get_meta(\"speed\") * delta
+			if cube.position.x > spawn_area.x:  # 超出右边则移除
+				cube.queue_free()
+				cubes.erase(cube)
+
+
+func weighted_spawn_y() -> float:
+	var u1 = randf()
+	var u2 = randf()
+	var y_norm = (u1 + u2) / 2.0
+	return lerp(-spawn_area.y / 2, spawn_area.y / 2, y_norm)
+
+func spawn_cube(start_x: float):
+	var cube_instance = cube_scene.duplicate()
+	cube_instance.visible = true
+	
+	cube_instance.position = Vector3(
+		start_x,
+		weighted_spawn_y(),
+		randf_range(-spawn_area.z / 2, spawn_area.z / 2)
+	)
+	
+	cube_instance.set_meta(\"speed\", randf_range(1.0, 4.0))
+	add_child(cube_instance)
+	cubes.append(cube_instance)
+"
+
+[sub_resource type="Environment" id="Environment_v1nk1"]
+background_mode = 3
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.6
+reflected_light_source = 1
+tonemap_white = 16.0
+glow_enabled = true
+glow_hdr_scale = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v1nk1"]
+emission_enabled = true
+emission = Color(0.98, 0.29400003, 0, 1)
+emission_energy_multiplier = 3.43
+backlight_enabled = true
+backlight = Color(1, 1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v1nk1"]
+
+[node name="Node3D" type="Node3D"]
+script = SubResource("GDScript_v1nk1")
+spawn_area = Vector3(10, 10, 2)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+fov = 50.0
+size = 10.0
+far = 15.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_v1nk1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99882907, 0, 0.04837909, 0, 1, 0, -0.04837909, 0, 0.99882907, 0, 0, -2)
+visible = false
+material_override = SubResource("StandardMaterial3D_v1nk1")
+mesh = SubResource("BoxMesh_v1nk1")
+skeleton = NodePath("")

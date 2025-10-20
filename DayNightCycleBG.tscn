@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3 uid="uid://der3yfboa118k"]
+
+[ext_resource type="Script" uid="uid://c3c4u8fj2y3pl" path="res://day_night_cycle_bg.gd" id="1_0pmqg"]
+
+[node name="DayNightCycleBg" type="Node2D"]
+script = ExtResource("1_0pmqg")
+day_length_seconds = 10.0
+
+[node name="ColorRect" type="ColorRect" parent="."]
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2

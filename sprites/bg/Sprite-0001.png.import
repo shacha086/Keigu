@@ -1,0 +1,16 @@
+[remap]
+
+importer="bitmap"
+type="BitMap"
+uid="uid://cdhchjowku2xl"
+path="res://.godot/imported/Sprite-0001.png-804ed498318262cf12e13405f1b616eb.res"
+
+[deps]
+
+source_file="res://sprites/bg/Sprite-0001.png"
+dest_files=["res://.godot/imported/Sprite-0001.png-804ed498318262cf12e13405f1b616eb.res"]
+
+[params]
+
+create_from=0
+threshold=0.5

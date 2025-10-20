@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3 uid="uid://b2kb3mbnv7nah"]
+
+[ext_resource type="Texture2D" uid="uid://b12bmn1uacuqa" path="res://sprites/bg/mujineki/图层 2.png" id="1_23nby"]
+[ext_resource type="Texture2D" uid="uid://db70hnve8uubl" path="res://sprites/bg/mujineki/图层 3.png" id="2_vhi5c"]
+[ext_resource type="Texture2D" uid="uid://36184oyelmw2" path="res://sprites/bg/mujineki/图层 4.png" id="3_wrojr"]
+[ext_resource type="Texture2D" uid="uid://cbw5k7dqbp8qy" path="res://sprites/bg/mujineki/图层 5.png" id="4_dm88t"]
+[ext_resource type="Texture2D" uid="uid://cjkii5sbvta33" path="res://sprites/bg/mujineki/图层 6.png" id="5_jb1ex"]
+[ext_resource type="Texture2D" uid="uid://c2h8klben7msb" path="res://sprites/bg/mujineki/图层 7.png" id="6_kgxh3"]
+
+[sub_resource type="GDScript" id="GDScript_x2pay"]
+script/source = "extends Node2D
+
+@export var cloud_textures: Array[Texture2D] = []
+@export var max_clouds: int = 10
+@export var area_size: Vector2 = Vector2(480, 270)
+@export var min_speed: float = 5.0
+@export var max_speed: float = 20.0
+@export var spawn_interval: float = 0.5
+var _timer := 0.0
+
+func weighted_spawn_y() -> float:
+	var u1 = randf()
+	var u2 = randf()
+	var y_norm = (u1 + u2) / 2.0
+	return lerp(0.0, float(area_size.y), y_norm)
+
+
+func _ready():
+	randomize()
+	@warning_ignore(\"integer_division\")
+	for i in range(max_clouds / 2):
+		spawn_cloud(randf_range(0, area_size.x))
+
+func spawn_cloud(start_x: float):
+	if cloud_textures.is_empty():
+		return
+
+	var sprite = Sprite2D.new()
+	sprite.texture = cloud_textures[randi() % cloud_textures.size()]
+	sprite.position = Vector2(start_x - sprite.texture.get_width(), weighted_spawn_y())
+	sprite.scale = Vector2.ONE * randf_range(0.6, 1.2)
+	sprite.modulate.a = randf_range(0.6, 1.0)
+	sprite.set_meta(\"speed\", randf_range(min_speed, max_speed))
+	add_child(sprite)
+
+func _process(delta):
+	_timer += delta
+	if _timer >= spawn_interval:
+		_timer = 0.0
+		if get_child_count() < max_clouds:
+			spawn_cloud(0)
+	for cloud in get_children():
+		cloud.position.x += cloud.get_meta(\"speed\") * delta
+		if cloud.position.x > area_size.x * 1.5:
+			cloud.queue_free()
+"
+
+[node name="Mujineki" type="Node2D"]
+script = SubResource("GDScript_x2pay")
+cloud_textures = Array[Texture2D]([ExtResource("1_23nby"), ExtResource("2_vhi5c"), ExtResource("3_wrojr"), ExtResource("4_dm88t"), ExtResource("5_jb1ex"), ExtResource("6_kgxh3")])
