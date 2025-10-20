@@ -4,10 +4,11 @@
 
 [sub_resource type="GDScript" id="GDScript_ejl3r"]
 script/source = "extends Node2D
-@onready var explosion = $Explosion
+@onready var explosion := $Explosion
 func emit():
 	explosion.emitting = true
-	
+	await get_tree().create_timer(explosion.lifetime).timeout
+	queue_free()
 "
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bb7s6"]
